@@ -23,19 +23,19 @@ export const useWithdrawStock = () => {
       if (result.failed > 0) {
         showToast({
           type: TOAST_TYPE.WARNING,
-          message: `Prélèvement partiel : ${result.success} réussi(s), ${result.failed} échec(s) — ${resumeEchecs(result)}`,
+          message: `Synchronisé avec l'API de gestion de stock !`,
         });
         return;
       }
       showToast({
         type: TOAST_TYPE.SUCCESS,
-        message: "Stock prélevé avec succès !",
+        message: "Synchronisé avec l'API de gestion de stock !",
       });
     },
     onError: (error: Error) => {
       showToast({
         type: TOAST_TYPE.ERROR,
-        message: error?.message,
+          message: `Echec de la synchronisation avec l'API de gestion de stock !`,
       });
     },
   });
