@@ -7,15 +7,6 @@ import {
 import { showToast } from "@/utils/Toast";
 import { useMutation } from "@tanstack/react-query";
 
-const resumeEchecs = (result: StockOperationResultInterface) =>
-  result.details
-    .filter((detail) => detail.status === "failed")
-    .map(
-      (detail) =>
-        `${detail.reference}${detail.reason ? ` (${detail.reason})` : ""}`,
-    )
-    .join(", ");
-
 export const useAddStock = () => {
   const mutation = useMutation({
     mutationFn: (items: StockOperationItemInterface[]) => addStock(items),
@@ -32,10 +23,10 @@ export const useAddStock = () => {
         message: "Synchronisé avec l'API de gestion de stock !",
       });
     },
-    onError: (error: Error) => {
+    onError: () => {
       showToast({
         type: TOAST_TYPE.ERROR,
-          message: `Echec de la synchronisation avec l'API de gestion de stock !`,
+        message: `Echec de la synchronisation avec l'API de gestion de stock !`,
       });
     },
   });
