@@ -2,14 +2,17 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { QrCode, CircleX } from "lucide-react";
 import { Html5Qrcode } from "html5-qrcode";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { showToast } from "@/utils/Toast";
 import { TOAST_TYPE } from "@/constants/ToastType";
+import { QueryCacheKey } from "@/api/QueryCacheKey";
 import { useGetAnomaliesParSortie } from "@/hooks/useGetAnomaliesParSortie";
 
 const REGION_ID = "livraison-qr-region";
 
 const LivraisonScanPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const chainRef = useRef<Promise<void>>(Promise.resolve());
   const traiteRef = useRef<boolean>(false);
@@ -22,7 +25,11 @@ const LivraisonScanPage: React.FC = () => {
       return;
     }
     traiteRef.current = true;
-    setSortieId(texte.trim());
+    const id = texte.trim();
+    queryClient.removeQueries({
+      queryKey: [QueryCacheKey.RECEPTION, "anomalies", id],
+    });
+    setSortieId(id);
   };
 
   useEffect(() => {
@@ -79,7 +86,7 @@ const LivraisonScanPage: React.FC = () => {
     setSortieId(null);
   }, []);
 
-  const { data, isLoading, isError } = useGetAnomaliesParSortie(
+  const { data, isLoading, isFetching, isError } = useGetAnomaliesParSortie(
     sortieId ?? undefined,
   );
 
@@ -87,11 +94,11 @@ const LivraisonScanPage: React.FC = () => {
     if (!sortieId) {
       return;
     }
-    if (isError) {
-      reinitialiser("Le bon de sortie scanné est invalide ou introuvable.");
+    if (isFetching || isLoading) {
       return;
     }
-    if (isLoading) {
+    if (isError) {
+      reinitialiser("Le bon de sortie scanné est invalide ou introuvable.");
       return;
     }
     if (data.anomalies.length > 0) {
@@ -112,7 +119,7 @@ const LivraisonScanPage: React.FC = () => {
       return;
     }
     navigate(`/employe/livraison/reception/${cible._id}`, { replace: true });
-  }, [sortieId, data, isLoading, isError, navigate, reinitialiser]);
+  }, [sortieId, data, isLoading, isFetching, isError, navigate, reinitialiser]);
 
   return (
     <div className='flex flex-col gap-5 pb-14'>

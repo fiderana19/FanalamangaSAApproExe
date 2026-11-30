@@ -8,6 +8,7 @@ export const useGetLivraison = (id?: string) => {
         queryFn: () => getLivraison(id as string),
         enabled: !!id,
         retry: false,
+        staleTime: 0,
     })
 
     return {
